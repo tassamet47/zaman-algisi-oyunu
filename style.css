@@ -163,3 +163,6 @@ body[data-noise="2"].running .stage{animation:jit2 .11s steps(2) infinite}
 .b-row.win span:nth-child(4){color:#fff}
 .rank{overflow-wrap:anywhere}
 [hidden]{display:none!important}
+
+.brand-img{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:block}
+.brand-top{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px 0 2px;font-family:var(--disp);font-weight:700;font-size:15px}
