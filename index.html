@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zaman Algısı Oyunu · Süreyi tahmin et</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+
+<meta name="description" content="Ekranda sadece 'BAŞLA' butonu var. Kullanıcı zihinsel sayım yapıp 'ŞİMDİ' der. Hata marjı milisaniyeye kadar hesaplanır. Seviye atladıkça görsel gürültü (renkli parçacıklar, titreşim) eklenir.">
+<meta name="theme-color" content="#FF3366">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zaman Algısı Oyunu — Her Gün 1 Proje">
+<meta property="og:description" content="Kronometreye bakmadan **tam 30 saniye** say. Çoğu **24'te** patlıyor.">
+<meta property="og:url" content="https://tassamet47.github.io/zaman-algisi-oyunu/">
+<meta property="og:image" content="https://tassamet47.github.io/zaman-algisi-oyunu/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tassamet47.github.io/zaman-algisi-oyunu/og-image.png">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<main id="app">
+  <!-- ANA EKRAN -->
+  <section id="home" class="screen active" aria-labelledby="homeTitle">
+    <p class="kicker">Her Gün 1 Proje · #hergun1site</p>
+    <div class="orb-wrap"><div class="orb" id="homeOrb"><span class="orb-num" id="heroNum">30</span></div></div>
+    <h1 id="homeTitle">Kronometreye bakmadan <em>süreyi tahmin et.</em></h1>
+    <p class="hook">Süre sınırsız. Ne zaman <strong>DUR</strong> diyeceğin sana kalmış. Çoğu kişi <strong>24</strong>'te patlıyor.</p>
+
+    <div class="players" id="playersBox">
+      <h2>Kimler oynuyor?</h2>
+      <p class="level-desc">Tek başına oynarsan "fazla/az söyledin" sonucunu görürsün. Arkadaşlarını ekle, en yakın tahmin kazansın.</p>
+      <ul class="chips" id="chips" aria-label="Oyuncular"></ul>
+      <form class="add-row" id="addForm" autocomplete="off">
+        <label class="sr" for="nameIn">Oyuncu adı</label>
+        <input id="nameIn" type="text" maxlength="14" placeholder="Arkadaşının adı" enterkeyhint="done">
+        <button class="btn ghost add" type="submit">+ Ekle</button>
+      </form>
+      <p class="form-msg" id="addMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <button class="btn primary big" id="startBtn">BAŞLA</button>
+    <p class="mini">Tur sayısı sınırsız · istediğin zaman <b>bitir</b></p>
+
+    <div class="stats" id="stats" hidden>
+      <h2>Rekorların</h2>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="history" id="history"></div>
+      <button class="link-btn" id="resetBtn">Kayıtları sıfırla</button>
+    </div>
+
+    <div class="how">
+      <h2>Nasıl oynanır?</h2>
+      <ol>
+        <li><b>Oyuncuları yaz</b> — sen ve arkadaşların. Tek başına da olur.</li>
+        <li><b>BAŞLA'ya bas, say</b> — ekranda süre yok, sadece nefes ritmi.</li>
+        <li><b>İstediğin an DUR de</b> — süre sınırı yok.</li>
+        <li><b>Herkes tahmin yazsın</b> — kaç saniye geçti?</li>
+        <li><b>Gerçeği gör</b> — en yakın tahmin kazanır. Tek kişiysen ne kadar fazla/az söylediğini görürsün.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- OYUN EKRANI -->
+  <section id="play" class="screen" aria-label="Oyun">
+    <div class="topbar">
+      <button class="icon-btn" id="quitBtn" aria-label="Oyundan çık">✕</button>
+      <div class="round-tag" id="roundTag">Tur 1</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="orb-wrap big"><div class="orb" id="orb"></div></div>
+      <div class="prompt" id="prompt" aria-live="polite"></div>
+      <form class="guess" id="guess" hidden autocomplete="off">
+        <p class="guess-h">Kaç saniye geçti? <small>Tahminini yaz (örn. 24,5)</small></p>
+        <div id="guessRows"></div>
+        <p class="form-msg" id="guessMsg" role="alert"></p>
+      </form>
+      <div class="reveal" id="reveal" hidden aria-live="assertive">
+        <p class="rv-line" id="rvTop"></p>
+        <p class="rv-line">GERÇEK<span class="rv-real" id="rvReal"></span></p>
+        <p class="rv-diff" id="rvDiff"></p>
+        <div class="rv-list" id="rvList"></div>
+        <div class="rv-score" id="rvScoreBox"><span id="rvScore">0</span><small>/100 puan</small></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary big" id="mainBtn">BAŞLA</button>
+      <button class="btn ghost" id="finBtn" hidden>Oyunu bitir · sonuçları gör</button>
+    </div>
+  </section>
+
+  <!-- SONUÇ EKRANI -->
+  <section id="result" class="screen" aria-labelledby="resTitle">
+    <p class="kicker" id="resKicker">Oyun bitti</p>
+    <div class="card" id="card">
+      <p class="card-top"><span id="cardTop">ZAMAN ALGI PUANIN</span><span id="cardLvl">3 tur</span></p>
+      <div id="soloRes">
+        <div class="big-score"><span id="resScore">0</span><small>/100</small></div>
+        <h2 id="resTitle" class="rank">—</h2>
+        <p class="rank-line" id="rankLine"></p>
+        <div class="rounds" id="rounds"></div>
+        <p class="avg-err">Ortalama hata <b id="avgErr">0.00 sn</b></p>
+        <p class="badge" id="badge" hidden>🏆 YENİ REKOR</p>
+      </div>
+      <div id="multiRes" hidden>
+        <p class="crown">🏆</p>
+        <h2 id="mTitle" class="rank">—</h2>
+        <p class="rank-line" id="mLine"></p>
+        <div class="board" id="board"></div>
+      </div>
+      <p class="card-foot">hergun1site · Zaman Algısı Oyunu</p>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn primary big" id="shareBtn">Paylaş · Sen kaç sn hata yaparsın?</button>
+      <button class="btn ghost" id="dlBtn">Kartı indir</button>
+      <button class="btn ghost" id="againBtn">Tekrar oyna</button>
+      <button class="link-btn" id="homeBtn">Ana ekrana dön</button>
+    </div>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <a class="donate" href="https://www.shopier.com/TheGELISIM/54128400" target="_blank" rel="noopener">☕ Destek ol</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="donate small" href="https://www.shopier.com/TheGELISIM/54128400" target="_blank" rel="noopener">☕ Destek ol</a>
+  <a class="brand" href="https://tassamet47.github.io/" target="_blank" rel="noopener">Her Gün 1 Proje · <b>hergun1site</b></a>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
