@@ -301,21 +301,9 @@ function toast(msg, wa){
   if(wa){ t.appendChild(document.createTextNode(' ')); var a=document.createElement('a'); a.href='https://wa.me/?text='+encodeURIComponent(wa); a.target='_blank'; a.rel='noopener'; a.textContent="WhatsApp'ta gönder"; a.style.color='#fff'; t.appendChild(a); }
 }
 function share(){
-  var txt = shareText();
-  function fallback(){
-    var done = function(){ toast('Metin panoya kopyalandı.', txt); };
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){ toast('Kopyalanamadı.', txt); });
-    else{ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
-  }
-  if(!navigator.share) return fallback();
-  drawCard().toBlob(function(blob){
-    var data = {text:txt};
-    try{
-      var file = new File([blob],'zaman-algisi.png',{type:'image/png'});
-      if(navigator.canShare && navigator.canShare({files:[file]})) data = {text:txt, files:[file]};
-    }catch(e){}
-    navigator.share(data).catch(function(e){ if(e && e.name!=='AbortError') fallback(); });
-  },'image/png');
+  var url = location.href.split('#')[0], txt = shareText().replace(url,'').trim();
+  HG1X.share({ heading:'Sonucunu paylaş', title:'Zaman Algısı Oyunu', text:txt, url:url, filename:'zaman-algisi.png',
+    image:function(){ var f=document.fonts&&document.fonts.ready||Promise.resolve(); return f.then(function(){ return new Promise(function(r){ drawCard().toBlob(r,'image/png'); }); }); } });
 }
 function download(){
   drawCard().toBlob(function(b){
