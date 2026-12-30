@@ -118,6 +118,14 @@ function startGame(){
   G = {players:S.players.slice(), rounds:[], state:'ready', t0:0, el:0};
   show('play'); setRound();
 }
+// Son turların yönü: hep az ya da hep çok söylüyorsa bir sonraki tura bilgi olarak taşınır
+function egilim(){
+  if(G.players.length>1 || G.rounds.length<2) return '';
+  var L = G.rounds.slice(-3), o = L.reduce(function(a,r){ return a+r.guesses[0].err/Math.max(r.el,1000); },0)/L.length, y = Math.round(Math.abs(o)*100);
+  if(y<4) return 'Son turlarda tahminlerin dengede. Aynı hızda say.';
+  return 'Son turlarda ortalama %'+y+(o<0?' az söyledin. Bu kez biraz fazla söyle.':' fazla söyledin. Bu kez biraz az söyle.');
+}
+function isabet(){ var n=0; for(var i=G.rounds.length-1;i>=0 && G.rounds[i].guesses[0].sc>=70;i--) n++; return n; }
 function setRound(){
   G.state = 'ready';
   document.body.classList.remove('running');
@@ -127,7 +135,7 @@ function setRound(){
   $('reveal').hidden = true; $('guess').hidden = true; $('prompt').hidden = false;
   $('finBtn').hidden = true;
   $('roundTag').textContent = 'Tur '+(G.rounds.length+1)+(G.players.length>1?' · '+G.players.length+' oyuncu':'');
-  $('prompt').innerHTML = 'Süre <span class="big-t">sınırsız</span>BAŞLA\'ya bas, gözünü kapat ve zihninden say. İstediğin an DUR de.<small>'+D.tips[(G.rounds.length)%D.tips.length]+'</small>';
+  $('prompt').innerHTML = 'Süre <span class="big-t">sınırsız</span>BAŞLA\'ya bas, gözünü kapat ve zihninden say. İstediğin an DUR de.<small>'+(egilim() || D.tips[(G.rounds.length)%D.tips.length])+'</small>';
   var b = $('mainBtn'); b.textContent='BAŞLA'; b.classList.remove('now');
 }
 function begin(){
@@ -189,7 +197,7 @@ function reveal(){
   if(solo){
     $('rvTop').innerHTML = 'SEN <span class="rv-you">'+s.g.toFixed(1).replace('.',',')+'</span> SANİYE DÜŞÜNDÜN,';
     $('rvDiff').textContent = Math.abs(s.err)<50 ? fmt(Math.abs(s.err))+' sn fark. İnanılmaz!' : fmt(Math.abs(s.err))+' sn '+dirText(s.err)+' söyledin';
-    $('rvScore').textContent = s.sc; $('rvScoreBox').hidden = false;
+    $('rvScore').textContent = s.sc; $('rvScoreBox').hidden = false; var is = isabet(); if(is>1) $('rvDiff').textContent += ' · üst üste '+is+' isabet';
   }else{
     $('rvTop').textContent = 'HERKES TAHMİNİNİ YAZDI,';
     var ws = guesses.filter(function(x){return x.win;}).map(function(x){return x.name;});
