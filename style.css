@@ -162,3 +162,9 @@ h2{font-family:var(--disp);font-size:15px;font-weight:700;letter-spacing:.02em;m
 
 .brand-img{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:block}
 .brand-top{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px 0 2px;font-family:var(--disp);font-weight:700;font-size:15px}
+
+/* 3 saniyede durdur */
+.uc-kutu{margin:26px 0 20px;padding:30px 10px;border-radius:26px;background:#07130c;border:2px solid #1d3b28;text-align:center;font:700 clamp(76px,25vw,132px)/1 var(--mono);color:#3dff7a;font-variant-numeric:tabular-nums}
+#uc.tam .uc-kutu{background:#3dff7a;color:#07130c}#uc.gizli #ucSaat{visibility:hidden}
+.uc-soz{text-align:center;font-size:20px;font-weight:700;min-height:30px}.uc-rek{text-align:center;color:var(--mut);min-height:24px;margin:4px 0 22px}#ucBas{min-height:92px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}#ucKapat:disabled{opacity:.35}
+.btn.uc-ac{margin:0 0 18px;font-size:16px;min-height:56px;color:#3dff7a;border-color:#2c7a48;background:#07130c}

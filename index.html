@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 
 
 <meta name="description" content="Süreye bakmadan durdur, kaç saniye geçtiğini tahmin et. Tek başına ya da 2-6 arkadaşınla oynanan ücretsiz 10 saniye durdurma ve zaman tahmin oyunu.">
@@ -46,6 +46,7 @@
     <h1 id="homeTitle">Kronometreye bakmadan <em>süreyi tahmin et.</em></h1>
     <p class="hook">Süre sınırsız. Ne zaman <strong>DUR</strong> diyeceğin sana kalmış. Çoğu kişi <strong>24</strong>'te patlıyor.</p>
 
+    <button class="btn ghost uc-ac" id="ucAc">Tam 3 saniyede durdur</button>
     <div class="players" id="playersBox">
       <h2>Kimler oynuyor?</h2>
       <p class="level-desc">Tek başına oynarsan "fazla/az söyledin" sonucunu görürsün. Arkadaşlarını ekle, en yakın tahmin kazansın.</p>
@@ -81,6 +82,15 @@
   </section>
 
   <!-- OYUN EKRANI -->
+  <section id="uc" class="screen" aria-label="3 saniyede durdurma oyunu">
+    <div class="topbar"><button class="icon-btn" id="ucCik" aria-label="Oyundan çık">✕</button></div>
+    <div class="uc-kutu"><span id="ucSaat">0,00</span></div>
+    <p class="uc-soz" id="ucSoz" role="status" aria-live="polite">Tam 3 saniyede durdur.</p>
+    <p class="uc-rek" id="ucRekor"></p>
+    <button class="btn primary big" id="ucBas">BAŞLA</button>
+    <button class="btn ghost" id="ucKapat">Saati kapat, zorlaştır</button>
+  </section>
+
   <section id="play" class="screen" aria-label="Oyun">
     <div class="topbar">
       <button class="icon-btn" id="quitBtn" aria-label="Oyundan çık">✕</button>
@@ -153,6 +163,7 @@
 
 <script src="data.js"></script>
 <script src="app.js?v=4"></script>
+<script src="uc.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='zaman-algisi-oyunu',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
 <!-- HAK:start (tools/seo.mjs üretir) -->
