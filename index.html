@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 
 
 <meta name="description" content="Süreye bakmadan durdur, kaç saniye geçtiğini tahmin et. Tek başına ya da 2-6 arkadaşınla oynanan ücretsiz 10 saniye durdurma ve zaman tahmin oyunu.">
@@ -56,6 +56,7 @@
         <input id="nameIn" type="text" maxlength="14" placeholder="Arkadaşının adı" enterkeyhint="done">
         <button class="btn ghost add" type="submit">+ Ekle</button>
       </form>
+      <button class="btn ghost" id="odaBtn" type="button" style="width:100%">Uzaktakileri linkle çağır</button>
       <p class="form-msg" id="addMsg" role="status" aria-live="polite"></p>
     </div>
 
@@ -162,7 +163,7 @@
 </footer>
 
 <script src="data.js"></script>
-<script src="app.js?v=4"></script>
+<script src="oda.js?v=2"></script><script src="app.js?v=5"></script>
 <script src="uc.js?v=1"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='zaman-algisi-oyunu',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
